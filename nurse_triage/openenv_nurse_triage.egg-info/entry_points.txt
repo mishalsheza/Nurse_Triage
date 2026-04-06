@@ -1,0 +1,2 @@
+[console_scripts]
+server = nurse_triage.server.app:main

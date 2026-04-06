@@ -1,0 +1,6 @@
+name: "Triage Nurse Simulator"
+description: "A simulated OpenEnv environment for triage nurses."
+version: 1.0.0
+entrypoint: "inference.py"
+dependencies:
+  - "requirements.txt"
