@@ -6,22 +6,20 @@
 
 """
 Data models for the Nurse Triage Environment.
-
-The nurse_triage environment is a simple test environment that echoes back messages.
 """
 
 from openenv.core.env_server.types import Action, Observation
 from pydantic import Field
+from typing import Dict, Any
 
 
 class NurseTriageAction(Action):
-    """Action for the Nurse Triage environment - just a message to echo."""
+    """Action for the Nurse Triage environment - classifying patient urgency."""
 
-    message: str = Field(..., description="Message to echo back")
+    action: str = Field(..., description="one of ['immediate', 'urgent', 'non-urgent']")
 
 
 class NurseTriageObservation(Observation):
-    """Observation from the Nurse Triage environment - the echoed message."""
+    """Observation from the Nurse Triage environment - patient details."""
 
-    echoed_message: str = Field(default="", description="The echoed message")
-    message_length: int = Field(default=0, description="Length of the echoed message")
+    patient: Dict[str, Any] = Field(default_factory=dict, description="The patient JSON record")

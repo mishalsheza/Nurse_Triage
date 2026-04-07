@@ -6,12 +6,10 @@
 
 """
 Nurse Triage Environment Implementation.
-
-A simple test environment that echoes back messages sent to it.
-Perfect for testing HTTP server infrastructure.
 """
 
 from uuid import uuid4
+import random
 
 from openenv.core.env_server.interfaces import Environment
 from openenv.core.env_server.types import State
@@ -24,81 +22,104 @@ except ImportError:
 
 class NurseTriageEnvironment(Environment):
     """
-    A simple echo environment that echoes back messages.
-
-    This environment is designed for testing the HTTP server infrastructure.
-    It maintains minimal state and simply echoes back whatever message it receives.
-
-    Example:
-        >>> env = NurseTriageEnvironment()
-        >>> obs = env.reset()
-        >>> print(obs.echoed_message)  # "Nurse Triage environment ready!"
-        >>>
-        >>> obs = env.step(NurseTriageAction(message="Hello"))
-        >>> print(obs.echoed_message)  # "Hello"
-        >>> print(obs.message_length)  # 5
+    Triage Nurse Simulator implementation.
     """
 
-    # Enable concurrent WebSocket sessions.
-    # Set to True if your environment isolates state between instances.
-    # When True, multiple WebSocket clients can connect simultaneously, each
-    # getting their own environment instance (when using factory mode in app.py).
     SUPPORTS_CONCURRENT_SESSIONS: bool = True
 
     def __init__(self):
         """Initialize the nurse_triage environment."""
         self._state = State(episode_id=str(uuid4()), step_count=0)
         self._reset_count = 0
+        self.current_patient = None
+        self.correct_label = None
+
+        self.cases = [
+            {
+                "patient": {
+                    "age": 55,
+                    "gender": "male",
+                    "symptoms": ["chest pain", "sweating"],
+                    "vitals": {"heart_rate": 110, "blood_pressure": "160/95", "temperature": 37.1, "oxygen_saturation": 92},
+                    "history": ["hypertension"]
+                },
+                "label": "immediate"
+            },
+            {
+                "patient": {
+                    "age": 35,
+                    "gender": "female",
+                    "symptoms": ["fever", "cough"],
+                    "vitals": {"heart_rate": 90, "blood_pressure": "120/80", "temperature": 38.5, "oxygen_saturation": 97},
+                    "history": ["none"]
+                },
+                "label": "urgent"
+            },
+            {
+                "patient": {
+                    "age": 78,
+                    "gender": "female",
+                    "symptoms": ["mild symptoms", "confusion"],
+                    "vitals": {"heart_rate": 115, "blood_pressure": "85/50", "temperature": 36.1, "oxygen_saturation": 88},
+                    "history": ["dementia"]
+                },
+                "label": "immediate"
+            }
+        ]
 
     def reset(self) -> NurseTriageObservation:
         """
         Reset the environment.
-
-        Returns:
-            NurseTriageObservation with a ready message
         """
         self._state = State(episode_id=str(uuid4()), step_count=0)
         self._reset_count += 1
+        
+        case = random.choice(self.cases)
+        self.current_patient = case["patient"]
+        self.correct_label = case["label"]
 
         return NurseTriageObservation(
-            echoed_message="Nurse Triage environment ready!",
-            message_length=0,
+            patient=self.current_patient,
             done=False,
-            reward=0.0,
+            reward=0.0
         )
 
     def step(self, action: NurseTriageAction) -> NurseTriageObservation:  # type: ignore[override]
         """
-        Execute a step in the environment by echoing the message.
-
-        Args:
-            action: NurseTriageAction containing the message to echo
-
-        Returns:
-            NurseTriageObservation with the echoed message and its length
+        Execute a step in the environment by evaluating the triage decision.
         """
         self._state.step_count += 1
 
-        message = action.message
-        length = len(message)
-
-        # Simple reward: longer messages get higher rewards
-        reward = length * 0.1
+        pred_level = action.action.lower().strip()
+        true_level = self.correct_label
+        
+        level_map = {
+            "immediate": 3,
+            "urgent": 2,
+            "non-urgent": 1
+        }
+        
+        if pred_level not in level_map:
+            reward = 0.0
+        else:
+            diff = abs(level_map[pred_level] - level_map[true_level])
+            if diff == 0:
+                reward = 1.0
+            elif diff == 1:
+                reward = 0.5
+            else:
+                reward = 0.0
 
         return NurseTriageObservation(
-            echoed_message=message,
-            message_length=length,
-            done=False,
+            patient=self.current_patient,
+            done=True,
             reward=reward,
-            metadata={"original_message": message, "step": self._state.step_count},
+            metadata={"correct_label": self.correct_label, "step": self._state.step_count}
         )
 
     @property
     def state(self) -> State:
         """
         Get the current environment state.
-
-        Returns:
-            Current State with episode_id and step_count
         """
         return self._state
