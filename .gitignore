@@ -1,0 +1,5 @@
+instructions.md
+NEXT STEPS.md
+.env
+__pycache__/
+*.pyc

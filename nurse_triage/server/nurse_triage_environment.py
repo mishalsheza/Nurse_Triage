@@ -74,7 +74,9 @@ class NurseTriageEnvironment(Environment):
         self._state = State(episode_id=str(uuid4()), step_count=0)
         self._reset_count += 1
         
-        case = random.choice(self.cases)
+        # Use sequential selection based on reset_count
+        case_idx = self._reset_count % len(self.cases)
+        case = self.cases[case_idx]
         self.current_patient = case["patient"]
         self.correct_label = case["label"]
 
