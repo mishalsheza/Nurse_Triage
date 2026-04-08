@@ -2,6 +2,5 @@ spec_version: 1
 name: nurse_triage
 type: space
 runtime: fastapi
-app: server.app:app
+app: nurse_triage.server.app:app
 port: 8000
-
