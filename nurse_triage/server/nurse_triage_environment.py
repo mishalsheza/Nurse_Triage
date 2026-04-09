@@ -105,13 +105,16 @@ class NurseTriageEnvironment(Environment):
         current_patient = _state_store.get("current_patient", _CASES[0]["patient"])
         true_level = _state_store.get("correct_label", _CASES[0]["label"])
 
-        # Handle both NurseTriageAction model and raw dict gracefully
-        if hasattr(action, "action"):
-            pred_level = action.action.lower().strip()
-        elif isinstance(action, dict):
-            pred_level = action.get("action", "").lower().strip()
-        else:
-            pred_level = str(action).lower().strip()
+        try:
+            # Handle both NurseTriageAction model and raw dict gracefully
+            if hasattr(action, "action") and action.action is not None:
+                pred_level = str(action.action).lower().strip()
+            elif isinstance(action, dict):
+                pred_level = str(action.get("action", "")).lower().strip()
+            else:
+                pred_level = str(action).lower().strip()
+        except Exception:
+            pred_level = "unknown"
 
         level_map = {"immediate": 3, "urgent": 2, "non-urgent": 1}
 
