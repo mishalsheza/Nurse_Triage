@@ -16,7 +16,7 @@ from typing import Dict, Any
 class NurseTriageAction(Action):
     """Action for the Nurse Triage environment - classifying patient urgency."""
 
-    action: str = Field(..., description="one of ['immediate', 'urgent', 'non-urgent']")
+    action: str = Field(default="unknown", description="one of ['immediate', 'urgent', 'non-urgent']")
 
 
 class NurseTriageObservation(Observation):
