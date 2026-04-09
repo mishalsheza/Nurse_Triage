@@ -23,6 +23,3 @@ class NurseTriageObservation(Observation):
     """Observation from the Nurse Triage environment - patient details."""
 
     patient: Dict[str, Any] = Field(default_factory=dict, description="The patient JSON record")
-    reward: float = Field(0.1, description="Reward on a scale of (0, 1)")
-    done: bool = Field(False, description="Whether the episode is finished")
-    metadata: Dict[str, Any] = Field(default_factory=dict, description="Additional environment metadata")

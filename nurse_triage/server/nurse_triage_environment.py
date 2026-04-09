@@ -92,7 +92,13 @@ class NurseTriageEnvironment(Environment):
         """
         self._state.step_count += 1
 
-        pred_level = action.action.lower().strip()
+        # Handle both NurseTriageAction model and raw dict gracefully
+        if hasattr(action, 'action'):
+            pred_level = action.action.lower().strip()
+        elif isinstance(action, dict):
+            pred_level = action.get('action', '').lower().strip()
+        else:
+            pred_level = str(action).lower().strip()
         true_level = self.correct_label
         
         level_map = {

@@ -41,11 +41,15 @@ Patient Record:
             prediction = label
             break
 
-    # 2. Step Environment
+    # 2. Step Environment - OpenEnv requires nested action payload: {"action": {"action": label}}
     reward = 0.1
     try:
-        step_resp = requests.post(f"{base_url}/step", json={"action": prediction}, timeout=15).json()
-        reward = step_resp.get("reward", 0.1)
+        step_payload = {"action": {"action": prediction}}
+        step_resp = requests.post(f"{base_url}/step", json=step_payload, timeout=15).json()
+        raw_reward = step_resp.get("reward", 0.1)
+        # Ensure reward is strictly within (0, 1) — never 0.0 or 1.0
+        raw_reward = float(raw_reward) if raw_reward is not None else 0.1
+        reward = max(0.1, min(0.9, raw_reward))
     except Exception as e:
         print(f"Error stepping environment: {e}")
 
@@ -54,9 +58,9 @@ Patient Record:
     print(f"output: {prediction}\n")
 
     print("[END]")
-    print(f"score: {reward:.2f}\n")
+    print(f"score: {reward}\n")
 
-    return float(reward)
+    return reward
 
 def main():
     api_base_url = os.environ.get("API_BASE_URL", "https://api.openai.com/v1")
