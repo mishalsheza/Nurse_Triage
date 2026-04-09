@@ -120,7 +120,7 @@ class NurseTriageEnvironment(Environment):
         else:
             diff = abs(level_map[pred_level] - level_map[true_level])
             if diff == 0:
-                reward = 0.9
+                reward = 0.85
             elif diff == 1:
                 reward = 0.5
             else:

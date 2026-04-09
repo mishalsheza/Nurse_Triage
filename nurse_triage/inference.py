@@ -49,7 +49,7 @@ Patient Record:
         raw_reward = step_resp.get("reward", 0.1)
         # Ensure reward is strictly within (0, 1) — never 0.0 or 1.0
         raw_reward = float(raw_reward) if raw_reward is not None else 0.1
-        reward = max(0.1, min(0.9, raw_reward))
+        reward = max(0.05, min(0.85, raw_reward))
     except Exception as e:
         print(f"Error stepping environment: {e}")
 
