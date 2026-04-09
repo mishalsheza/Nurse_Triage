@@ -92,7 +92,7 @@ class NurseTriageEnvironment(Environment):
         return NurseTriageObservation(
             patient=_state_store["current_patient"],
             done=False,
-            reward=0.1,
+            reward=0.0,
         )
 
     def step(self, action: NurseTriageAction) -> NurseTriageObservation:  # type: ignore[override]
