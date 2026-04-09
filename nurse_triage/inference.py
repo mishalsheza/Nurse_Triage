@@ -5,13 +5,17 @@ from openai import OpenAI
 
 def run_task(task_idx: int, client: OpenAI, model_name: str, base_url: str) -> float:
     # 1. Reset Environment
-    reset_resp = requests.post(f"{base_url}/reset", json={}, timeout=10).json()
-    observation = reset_resp.get("observation", {})
-    patient_data = observation.get("patient", {})
-    
+    try:
+        reset_resp = requests.post(f"{base_url}/reset", json={}, timeout=15).json()
+        observation = reset_resp.get("observation", {})
+        patient_data = observation.get("patient", {})
+    except Exception as e:
+        print(f"Error resetting environment: {e}")
+        patient_data = {}
+
     print("[START]")
     print(f"task: Patient Case {task_idx + 1}\n")
-    
+
     prompt = f"""You are a hospital triage nurse.
 Based on the patient record, classify the urgency into ONE of these THREE labels exactly: 'immediate', 'urgent', 'non-urgent'.
 Reply ONLY with the label name.
@@ -19,33 +23,39 @@ Reply ONLY with the label name.
 Patient Record:
 {json.dumps(patient_data, indent=2)}"""
 
-    response = client.chat.completions.create(
-        model=model_name,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.0,
-        max_tokens=10
-    )
-    
-    prediction = response.choices[0].message.content.strip().lower()
-    
+    prediction = "non-urgent" # Default fallback
+    try:
+        response = client.chat.completions.create(
+            model=model_name,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.0,
+            max_tokens=10
+        )
+        prediction = response.choices[0].message.content.strip().lower()
+    except Exception as e:
+        print(f"LLM API Error: {e}")
+
     # Clean prediction
     for label in ["immediate", "urgent", "non-urgent"]:
         if label in prediction:
             prediction = label
             break
-            
+
     # 2. Step Environment
-    step_resp = requests.post(f"{base_url}/step", json={"action": prediction}, timeout=10).json()
-    
-    reward = step_resp.get("reward", 0.0)
-    
+    reward = 0.0
+    try:
+        step_resp = requests.post(f"{base_url}/step", json={"action": prediction}, timeout=15).json()
+        reward = step_resp.get("reward", 0.0)
+    except Exception as e:
+        print(f"Error stepping environment: {e}")
+
     print("[STEP]")
     print(f"input: {json.dumps(patient_data, indent=2)}")
     print(f"output: {prediction}\n")
-    
+
     print("[END]")
     print(f"score: {reward:.2f}\n")
-    
+
     return float(reward)
 
 def main():
