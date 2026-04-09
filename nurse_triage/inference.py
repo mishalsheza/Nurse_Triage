@@ -28,7 +28,7 @@ Patient Record:
         response = client.chat.completions.create(
             model=model_name,
             messages=[{"role": "user", "content": prompt}],
-            temperature=0.0,
+            temperature=0,
             max_tokens=10
         )
         prediction = response.choices[0].message.content.strip().lower()
@@ -47,7 +47,7 @@ Patient Record:
         step_payload = {"action": {"action": prediction}}
         step_resp = requests.post(f"{base_url}/step", json=step_payload, timeout=15).json()
         raw_reward = step_resp.get("reward", 0.1)
-        # Ensure reward is strictly within (0, 1) — never 0.0 or 1.0
+        # Ensure reward is strictly bounded
         raw_reward = float(raw_reward) if raw_reward is not None else 0.1
         reward = max(0.05, min(0.85, raw_reward))
     except Exception as e:
@@ -78,7 +78,7 @@ def main():
         api_key=api_key or "dummy_key"
     )
     
-    aggregate_score = 0.0
+    aggregate_score = 0
     num_tasks = 3
     
     for idx in range(num_tasks):
