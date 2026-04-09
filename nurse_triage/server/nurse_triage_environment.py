@@ -83,7 +83,7 @@ class NurseTriageEnvironment(Environment):
         return NurseTriageObservation(
             patient=self.current_patient,
             done=False,
-            reward=0.0
+            reward=0.01
         )
 
     def step(self, action: NurseTriageAction) -> NurseTriageObservation:  # type: ignore[override]
@@ -102,15 +102,15 @@ class NurseTriageEnvironment(Environment):
         }
         
         if pred_level not in level_map:
-            reward = 0.0
+            reward = 0.01
         else:
             diff = abs(level_map[pred_level] - level_map[true_level])
             if diff == 0:
-                reward = 1.0
+                reward = 0.99
             elif diff == 1:
                 reward = 0.5
             else:
-                reward = 0.0
+                reward = 0.01
 
         return NurseTriageObservation(
             patient=self.current_patient,
