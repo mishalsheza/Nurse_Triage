@@ -42,10 +42,10 @@ Patient Record:
             break
 
     # 2. Step Environment
-    reward = 0.0
+    reward = 0.01
     try:
         step_resp = requests.post(f"{base_url}/step", json={"action": prediction}, timeout=15).json()
-        reward = step_resp.get("reward", 0.0)
+        reward = step_resp.get("reward", 0.01)
     except Exception as e:
         print(f"Error stepping environment: {e}")
 
