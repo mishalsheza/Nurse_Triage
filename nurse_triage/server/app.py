@@ -38,7 +38,7 @@ except Exception as e:  # pragma: no cover
 try:
     from ..models import NurseTriageAction, NurseTriageObservation
     from .nurse_triage_environment import NurseTriageEnvironment
-except ModuleNotFoundError:
+except (ModuleNotFoundError, ImportError):
     from models import NurseTriageAction, NurseTriageObservation
     from server.nurse_triage_environment import NurseTriageEnvironment
 
